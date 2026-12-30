@@ -1,0 +1,61 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Elli Wallbox Cloud (Unofficial) – Anmeldung",
+        "description": "1. Öffne einen neuen Browser-Tab, drücke dort zuerst `F12` → Tab **Network**, hake **Preserve log / Keep log** an und wähle den Filter **Doc**.\n\n2. Kopiere den Link [Bei Elli anmelden]({auth_url}) (Rechtsklick → Link-Adresse kopieren) in diesen Tab und melde dich normal mit deinem Elli-App-Konto an.\n\n3. Klicke im **Network**-Tab auf den Eintrag `resume?state=...` (Status `302`) und kopiere rechts unter **Response Headers → `location:`** die URL (`com.elli.ios.emsp://...`) hier hinein.",
+        "data": {
+          "callback_url": "Callback-URL (com.elli.ios.emsp://...)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Elli Wallbox Cloud – Erneut anmelden",
+        "description": "Deine Elli-Sitzung muss erneuert werden.\n\n1. Öffne einen neuen Browser-Tab mit `F12` → **Network** (**Preserve/Keep log** + Filter **Doc**).\n\n2. Kopiere den Link [Bei Elli neu anmelden]({auth_url}) in diesen Tab und melde dich an.\n\n3. Kopiere bei `resume?state=...` (`302`) den Wert unter **Response Headers → `location:`** (`com.elli.ios.emsp://...`) hier hinein.",
+        "data": {
+          "callback_url": "Callback-URL (com.elli.ios.emsp://...)"
+        }
+      }
+    },
+    "error": {
+      "invalid_callback": "Die eingefügte Callback-URL ist ungültig (muss mit com.elli.ios.emsp:// beginnen und einen code-Parameter enthalten).",
+      "invalid_state": "Der OAuth-State passt nicht mehr – ein neuer Login-Link wurde erzeugt. Bitte den neuen Link oben verwenden.",
+      "token_exchange_failed": "Token-Austausch bei Elli fehlgeschlagen (Code evtl. abgelaufen). Bitte den neuen Login-Link oben verwenden.",
+      "cannot_connect": "Verbindung zur API fehlgeschlagen."
+    },
+    "abort": {
+      "already_configured": "Diese Wallbox ist bereits eingerichtet.",
+      "reauth_successful": "Erneute Anmeldung war erfolgreich."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Elli Wallbox Cloud – Einstellungen",
+        "data": {
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "charging": "Lädt",
+          "connected": "Angeschlossen",
+          "idle": "Bereit"
+        }
+      },
+      "charge_power": { "name": "Ladeleistung" },
+      "session_energy": { "name": "Aktuelle Sitzung" },
+      "last_session_energy": { "name": "Letzter Ladevorgang" },
+      "total_energy": { "name": "Gesamtenergie (MID)" },
+      "year_energy": { "name": "Energie dieses Jahr" },
+      "month_energy": { "name": "Energie diesen Monat" }
+    },
+    "binary_sensor": {
+      "vehicle_connected": { "name": "Fahrzeug angeschlossen" }
+    }
+  }
+}

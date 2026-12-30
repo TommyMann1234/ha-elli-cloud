@@ -1,0 +1,61 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Elli Wallbox Cloud (Unofficial) – Sign In",
+        "description": "1. Open a new browser tab, press `F12` -> **Network**, enable **Preserve log / Keep log**, and select the **Doc** filter.\n\n2. Copy the link [Sign in to Elli]({auth_url}) (right-click -> Copy link address) into that tab and sign in normally with your Elli app account.\n\n3. In the **Network** tab, click `resume?state=...` (status `302`) and copy the **`location:`** value (`com.elli.ios.emsp://...`) from **Response Headers** into the field below.",
+        "data": {
+          "callback_url": "Callback URL (com.elli.ios.emsp://...)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Elli Wallbox Cloud – Re-authenticate",
+        "description": "Your session needs to be refreshed.\n\n1. Open a new browser tab with `F12` -> **Network** (**Preserve/Keep log** + **Doc** filter).\n\n2. Copy the link [Sign in again]({auth_url}) into that tab and sign in.\n\n3. Click `resume?state=...` (`302`) and paste the **`location:`** value (`com.elli.ios.emsp://...`) below.",
+        "data": {
+          "callback_url": "Callback URL (com.elli.ios.emsp://...)"
+        }
+      }
+    },
+    "error": {
+      "invalid_callback": "Invalid callback URL (must start with com.elli.ios.emsp:// and include a code parameter).",
+      "invalid_state": "OAuth state mismatch — a new login link has been generated above. Please use the new link.",
+      "token_exchange_failed": "Token exchange failed (code may have expired). Please use the new login link above.",
+      "cannot_connect": "Failed to connect to the API."
+    },
+    "abort": {
+      "already_configured": "This wallbox is already configured.",
+      "reauth_successful": "Re-authentication succeeded."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Elli Wallbox Cloud Options",
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "charging": "Charging",
+          "connected": "Connected",
+          "idle": "Idle"
+        }
+      },
+      "charge_power": { "name": "Charge power" },
+      "session_energy": { "name": "Current session" },
+      "last_session_energy": { "name": "Last session" },
+      "total_energy": { "name": "Total energy (MID)" },
+      "year_energy": { "name": "Energy this year" },
+      "month_energy": { "name": "Energy this month" }
+    },
+    "binary_sensor": {
+      "vehicle_connected": { "name": "Vehicle connected" }
+    }
+  }
+}
