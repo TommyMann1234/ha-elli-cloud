@@ -81,6 +81,29 @@ class ElliCloudCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         """Close underlying HTTP client."""
         self._client.close()
 
+    def get_records_payload(self) -> list[dict[str, Any]]:
+        """Return all cached historical MID charging sessions sorted newest-first."""
+        items: list[dict[str, Any]] = []
+        for station_id, records in self._records_cache.items():
+            box = (self.data or {}).get(station_id, {})
+            station = box.get("station")
+            station_name = (station.name if station and station.name else "")
+            for rec in records:
+                items.append(
+                    {
+                        "id": rec.id,
+                        "station_id": rec.station_id,
+                        "station_name": rec.station_name or station_name,
+                        "start": rec.start_date_time,
+                        "stop": rec.stop_date_time,
+                        "kwh": round(max(0, rec.total_energy_wh or 0) / 1000.0, 2),
+                        "rfid": rec.rfid_card_serial_number,
+                        "faulted": bool(rec.session_faulted),
+                    }
+                )
+        items.sort(key=lambda x: x.get("stop") or x.get("start") or "", reverse=True)
+        return items
+
     def _needs_token_refresh(self) -> bool:
         """Return True if access token is missing or close to expiry."""
         if not self._access_token or not self._expires_at:
