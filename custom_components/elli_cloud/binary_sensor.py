@@ -58,7 +58,7 @@ class ElliCloudVehicleConnectedBinarySensor(
             manufacturer="Elli",
             model=(station.model if station and station.model else "Elli Charger Pro"),
             sw_version=(station.firmware_version if station else None),
-            serial_number=(station.serial_number if station else None),
+            serial_number=self._box.get("serial_number"),
         )
 
     @property

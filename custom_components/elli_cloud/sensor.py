@@ -67,7 +67,7 @@ class _ElliCloudBaseSensor(CoordinatorEntity[ElliCloudCoordinator], SensorEntity
             manufacturer="Elli",
             model=(station.model if station and station.model else "Elli Charger Pro"),
             sw_version=(station.firmware_version if station else None),
-            serial_number=(station.serial_number if station else None),
+            serial_number=self._box.get("serial_number"),
         )
 
 
@@ -91,10 +91,10 @@ class ElliCloudStatusSensor(_ElliCloudBaseSensor):
         active = self._box.get("active_session")
         attrs: dict[str, Any] = {
             "station_id": self._station_id,
-            "total_sessions": self._box.get("total_sessions", 0),
+            "serial_number": self._box.get("serial_number"),
+            "total_sessions": self._box.get("total_sessions"),
         }
         if station:
-            attrs["serial_number"] = station.serial_number
             attrs["model"] = station.model
             attrs["firmware_version"] = station.firmware_version
         if active:

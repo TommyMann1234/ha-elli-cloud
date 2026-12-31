@@ -291,8 +291,14 @@ class ElliCloudCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             else:
                 status = "idle"
 
+            serial_number = (
+                st.serial_number
+                or (last_record.station_serial_number if last_record else None)
+            )
+
             result[st.id] = {
                 "station": st,
+                "serial_number": serial_number,
                 "active_session": active,
                 "last_record": last_record,
                 "status": status,
