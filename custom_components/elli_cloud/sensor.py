@@ -154,8 +154,13 @@ class ElliCloudLastSessionEnergySensor(_ElliCloudBaseSensor):
         self._attr_unique_id = f"{station_id}_last_session_energy"
 
     @property
-    def native_value(self) -> float:
-        return float(self._box.get("last_session_kwh", 0.0))
+    def available(self) -> bool:
+        return super().available and self._box.get("last_session_kwh") is not None
+
+    @property
+    def native_value(self) -> float | None:
+        val = self._box.get("last_session_kwh")
+        return float(val) if val is not None else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -185,13 +190,18 @@ class ElliCloudTotalEnergySensor(_ElliCloudBaseSensor):
         self._attr_unique_id = f"{station_id}_total_energy"
 
     @property
-    def native_value(self) -> float:
-        return float(self._box.get("total_kwh", 0.0))
+    def available(self) -> bool:
+        return super().available and self._box.get("total_kwh") is not None
+
+    @property
+    def native_value(self) -> float | None:
+        val = self._box.get("total_kwh")
+        return float(val) if val is not None else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return {
-            "total_sessions": self._box.get("total_sessions", 0),
+            "total_sessions": self._box.get("total_sessions"),
         }
 
 
@@ -209,13 +219,18 @@ class ElliCloudYearEnergySensor(_ElliCloudBaseSensor):
         self._attr_unique_id = f"{station_id}_year_energy"
 
     @property
-    def native_value(self) -> float:
-        return float(self._box.get("year_kwh", 0.0))
+    def available(self) -> bool:
+        return super().available and self._box.get("year_kwh") is not None
+
+    @property
+    def native_value(self) -> float | None:
+        val = self._box.get("year_kwh")
+        return float(val) if val is not None else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return {
-            "sessions": self._box.get("year_sessions", 0),
+            "sessions": self._box.get("year_sessions"),
         }
 
 
@@ -233,8 +248,13 @@ class ElliCloudMonthEnergySensor(_ElliCloudBaseSensor):
         self._attr_unique_id = f"{station_id}_month_energy"
 
     @property
-    def native_value(self) -> float:
-        return float(self._box.get("month_kwh", 0.0))
+    def available(self) -> bool:
+        return super().available and self._box.get("month_kwh") is not None
+
+    @property
+    def native_value(self) -> float | None:
+        val = self._box.get("month_kwh")
+        return float(val) if val is not None else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

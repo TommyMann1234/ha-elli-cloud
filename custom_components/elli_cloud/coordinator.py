@@ -74,8 +74,10 @@ class ElliCloudCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                 )
             )
         self._records_cache: dict[str, list[ChargingRecord]] = {}
+        self._records_loaded: set[str] = set()
         self._records_fetched_at: float = 0.0
         self._was_active: dict[str, bool] = {}
+        self._last_total_kwh: dict[str, float] = {}
 
     def close(self) -> None:
         """Close underlying HTTP client."""
@@ -178,21 +180,26 @@ class ElliCloudCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             self._was_active.get(st.id, False) and st.id not in active_by_station
             for st in stations
         )
+        missing_records = any(st.id not in self._records_loaded for st in stations)
         need_records = (
-            not self._records_cache
+            missing_records
             or session_just_finished
             or (now_mono - self._records_fetched_at) >= RECORDS_REFRESH_SECONDS
         )
 
         if need_records:
+            all_ok = True
             for st in stations:
                 try:
                     self._records_cache[st.id] = self._fetch_all_records_sync(st.id)
+                    self._records_loaded.add(st.id)
                 except Exception as rec_err:  # pylint: disable=broad-except
+                    all_ok = False
                     _LOGGER.warning(
                         "Could not refresh charging records for %s: %s", st.id, rec_err
                     )
-            self._records_fetched_at = now_mono
+            if all_ok:
+                self._records_fetched_at = now_mono
 
         now_local = datetime.now().astimezone()
         result: dict[str, dict[str, Any]] = {}
@@ -200,6 +207,7 @@ class ElliCloudCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         for st in stations:
             active = active_by_station.get(st.id)
             self._was_active[st.id] = active is not None
+            has_records = st.id in self._records_loaded
             records = self._records_cache.get(st.id, [])
 
             # Sort completed records newest-first by stop/start timestamp
@@ -218,7 +226,23 @@ class ElliCloudCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                 else 0
             )
             records_total_wh = sum(max(0, r.total_energy_wh or 0) for r in records)
-            total_kwh = round((records_total_wh + active_wh) / 1000.0, 3)
+
+            # Never emit 0 before records loaded, and never dip between session end
+            # and Elli publishing the finalized ChargingRecord (prevents double-counting
+            # in Home Assistant's total_increasing Energy Dashboard).
+            total_kwh: float | None
+            if not has_records:
+                total_kwh = self._last_total_kwh.get(st.id)
+            else:
+                computed_total = round((records_total_wh + active_wh) / 1000.0, 3)
+                prev_total = self._last_total_kwh.get(st.id)
+                if prev_total is not None and computed_total < prev_total:
+                    total_kwh = prev_total
+                    # Finalized record likely pending in Elli backend: retry next poll
+                    self._records_fetched_at = 0.0
+                else:
+                    total_kwh = computed_total
+                    self._last_total_kwh[st.id] = computed_total
 
             year_wh = 0
             year_count = 0
@@ -248,10 +272,10 @@ class ElliCloudCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                 if active
                 else 0.0
             )
-            last_session_kwh = (
+            last_session_kwh: float | None = (
                 round(max(0, last_record.total_energy_wh or 0) / 1000.0, 3)
                 if last_record
-                else 0.0
+                else (0.0 if has_records else None)
             )
 
             charging_state_lower = (
@@ -278,11 +302,11 @@ class ElliCloudCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                 "session_kwh": session_kwh,
                 "last_session_kwh": last_session_kwh,
                 "total_kwh": total_kwh,
-                "year_kwh": round(year_wh / 1000.0, 2),
-                "year_sessions": year_count,
-                "month_kwh": round(month_wh / 1000.0, 2),
-                "month_sessions": month_count,
-                "total_sessions": len(records),
+                "year_kwh": round(year_wh / 1000.0, 2) if has_records else None,
+                "year_sessions": year_count if has_records else None,
+                "month_kwh": round(month_wh / 1000.0, 2) if has_records else None,
+                "month_sessions": month_count if has_records else None,
+                "total_sessions": len(records) if has_records else None,
             }
 
         return result, updated_entry_data
